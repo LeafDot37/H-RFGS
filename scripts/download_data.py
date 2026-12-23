@@ -63,8 +63,8 @@ def main() -> None:
         default="quick",
         help="quick (~120 MB: models, indices, figure_inputs), eval (~2.2 GB: held-out test splits), or full (~7.4 GB)",
     )
-    parser.add_argument("--max-workers", type=int, default=4)
-    parser.add_argument("--retries", type=int, default=3)
+    parser.add_argument("--max-workers", type=int, default=2)
+    parser.add_argument("--retries", type=int, default=5)
     parser.add_argument("--skip-verify", action="store_true")
     args = parser.parse_args()
 
