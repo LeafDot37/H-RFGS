@@ -309,13 +309,45 @@ class ChannelTests(unittest.TestCase):
         self.assertRaises(ValueError, Panel, 0, 4)
         self.assertRaises(ValueError, Panel, 4, 4, "unsupported")
 
-    def test_demo_end_to_end(self):
+    def test_ply_optical_input(self):
+        import numpy as np
+        from hrfgs.geometry import optical_input
+
+        props = ["x", "y", "z", "opacity", "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3"]
+        header = (
+            "ply\nformat binary_little_endian 1.0\nelement vertex 4\n"
+            + "".join(f"property float {p}\n" for p in props)
+            + "end_header\n"
+        )
+        data = np.zeros((4, len(props)), dtype="<f4")
+        data[:, :3] = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], dtype=np.float32)
+        data[:, 4:7] = -2.0
+        data[:, 7] = 1.0  # identity quaternion
         with TemporaryDirectory() as tmp:
-            report = demo.run(Path(tmp) / "run", steps=4)
+            p = Path(tmp) / "point_cloud.ply"
+            with p.open("wb") as f:
+                f.write(header.encode("ascii"))
+                f.write(data.tobytes())
+            parsed = optical_input(p)
+        self.assertEqual(parsed["x"].shape, (4, 3))
+        self.assertEqual(parsed["alpha"].shape, (4,))
+        self.assertEqual(parsed["normal"].shape, (4, 3))
+
+    def test_demo_end_to_end(self):
+        import numpy as np
+
+        with TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "run"
+            report = demo.run(run_dir, steps=4)
             self.assertIn("iso", report)
             self.assertIn("panel", report)
             self.assertLess(report["panel"]["relative_beam_energy_error"], 2.0e-5)
-            self.assertTrue((Path(tmp) / "run" / "panel" / "mvdr.png").is_file())
+            for op in ("CBF", "MVDR"):
+                self.assertTrue((run_dir / "panel" / op / "renders" / "00001.png").is_file())
+                self.assertTrue((run_dir / "panel" / op / "gt" / "00001.png").is_file())
+            with np.load(run_dir / "panel" / "response.npz") as z:
+                self.assertIn("w", z.files)
+                self.assertIn("w_prime", z.files)
 
 
 if __name__ == "__main__":

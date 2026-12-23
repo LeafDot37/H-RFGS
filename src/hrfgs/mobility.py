@@ -15,6 +15,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import numpy as np
+from PIL import Image
 import torch
 
 from . import SpectrumRenderer
@@ -77,7 +78,7 @@ def prediction(render, link):
 
 
 @torch.no_grad()
-def evaluate(root, output, routes):
+def evaluate(root, output, routes, save_images=False):
     tick = time.monotonic()
     model = build_model(root, "iso")
     render = SpectrumRenderer()
@@ -113,6 +114,13 @@ def evaluate(root, output, routes):
             refs = [make_rgb(truth(root, labels[n, view], tx[k], rx, angle, k, i), render, lo, hi)
                     for k, n in enumerate(ids)]
             for k, (p, y) in enumerate(zip(estimates, refs)):
+                if save_images:
+                    stem = f"route{i:02d}_{view}_k{k}.png"
+                    for op, mk in (("CBF", "cb_rgb"), ("MVDR", "mv_rgb")):
+                        (output / op / "renders").mkdir(parents=True, exist_ok=True)
+                        (output / op / "gt").mkdir(parents=True, exist_ok=True)
+                        Image.fromarray(p[mk]).save(output / op / "renders" / stem)
+                        Image.fromarray(y[mk]).save(output / op / "gt" / stem)
                 rec = dict(route=i, view=view, k=k, tx=ids[k], distance=route["lengths"][k],
                            pred_db=10 * np.log10(p["power"].sum()),
                            gt_db=10 * np.log10(y["power"].sum()), pick=pick)
@@ -142,9 +150,10 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--routes", nargs="+", type=int, choices=range(10), default=list(range(10)))
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--save-images", action="store_true")
     a = p.parse_args()
     torch.set_num_threads(a.threads)
-    evaluate(a.data, a.output, a.routes)
+    evaluate(a.data, a.output, a.routes, save_images=a.save_images)
 
 
 if __name__ == "__main__":

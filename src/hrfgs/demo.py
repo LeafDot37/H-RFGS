@@ -99,16 +99,32 @@ def example(model, dest, panel, name, renderer):
     if not torch.isfinite(scan["mvdr_db"]).all():
         raise ArithmeticError("Nonfinite MVDR response")
     out = dest / name
-    out.mkdir(parents=True, exist_ok=True)
+    for op, key in (("CBF", "cbf_rgb"), ("MVDR", "mvdr_rgb")):
+        (out / op / "renders").mkdir(parents=True, exist_ok=True)
+        (out / op / "gt").mkdir(parents=True, exist_ok=True)
+        Image.fromarray(scan[key].cpu().numpy()).save(out / op / "renders" / "00001.png")
+    # Save analytical single-antenna box reference in matching gt/ folders
+    ref_h = reference(model.scene, chosen.tx, [1.45, -0.2, -0.15], math.pi)
+    ref_scan = renderer.render(
+        type(link)(
+            basis=ref_h[None], loading=link.loading, reference_db=link.reference_db,
+            los_gate=link.los_gate, path_delay_ns=link.path_delay_ns,
+            reflection=link.reflection, echo=link.echo, gain=link.gain,
+        )
+    )
+    for op, key in (("CBF", "cbf_rgb"), ("MVDR", "mvdr_rgb")):
+        Image.fromarray(ref_scan[key].cpu().numpy()).save(out / op / "gt" / "00001.png")
     for k in ("cbf", "mvdr"):
         Image.fromarray(scan[k + "_rgb"].cpu().numpy()).save(out / (k + ".png"))
     colors = renderer.rgb(delay["delay_peak_ns"] / 128.)
     colors[~delay["delay_valid"]] = 0
     Image.fromarray(colors.cpu().numpy()).save(out / "delay_peak.png")
+    probes = link.probes(min(2, panel.size))
+    w_prime = probes[1] if len(probes) > 1 else w
     tensors = dict(
-        **scan, **delay, basis=link.basis, w=w, w_prime=w, Q=q,
+        **scan, **delay, basis=link.basis, w=w, w_prime=w_prime, Q=q,
         w_phase=link.optimal(phase_only=True),
-        probe_beams=link.probes(min(2, panel.size)),
+        probe_beams=probes,
     )
     np.savez_compressed(out / "response.npz", **{k: t.cpu().numpy() for k, t in tensors.items()})
     return dict(

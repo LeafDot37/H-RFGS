@@ -47,15 +47,20 @@
 
 ```text
 H-RFGS/
-├── src/hrfgs/          # Core field model, orthogonal projection, spectrum renderer & CLI
+├── src/hrfgs/               # Core field model, training pipeline, orthogonal projection, renderer & CLI
 ├── scripts/
-│   ├── download_data.py     # Fetch & SHA-256 verify ModelScope dataset (LeafDot37/H-RFGS)
-│   ├── evaluate_all.py      # End-to-end evaluator (demo, frozen, commands, mobility, public)
-│   ├── reproduce_figures.py # Regenerate all quantitative and schematic figures
+│   ├── download_data.py     # Fetch & SHA-256 verify ModelScope dataset & models (LeafDot37/H-RFGS)
+│   ├── prepare_gaussians.py # Build *.field.npz optical support from frozen 3DGS point_cloud.ply
+│   ├── train.py             # Open multi-stage training pipeline starting from physical 3D Gaussians
+│   ├── evaluate_all.py      # End-to-end evaluator saving {CBF,MVDR}/{gt,renders}, w/w' weights & task overviews
+│   ├── reproduce_figures.py # Regenerate all 17 paper figures
 │   └── figures/             # Individual figure scripts
-├── tests/                   # Deterministic unit tests (orthogonal invariance & demo E2E)
-├── examples/                # Pre-generated sample outputs (iso & panel)
-└── docs/figures/            # Showcase images rendered above
+├── tests/                   # Deterministic unit tests (invariance, PLY parsing & demo E2E)
+├── examples/
+│   ├── rf3dgs_public/       # Full 640-view RF-3DGS public test outputs ({CBF,MVDR}/{gt,renders}) & COLMAP poses
+│   ├── iso/                 # Isotropic link query & spectrum outputs ({CBF,MVDR}/{gt,renders})
+│   └── panel/               # 4x4 panel link query, spectrum outputs & optimal w / runner-up w' weights
+└── docs/figures/            # Showcase overview figures rendered above
 ```
 
 ## Quick Start & End-to-End Verification
@@ -74,10 +79,10 @@ python -m hrfgs.demo --output runs/demo
 ```
 Expected checks:
 - Orthogonal Procrustes / balanced projection invariance ($Q$ error $< 2\times 10^{-6}$, normalized CBF invariance)
-- Synthetic box training, optimal beam selection, delay energy conservation, and CBF/MVDR PNG generation in `runs/demo/`.
+- Standard 3DGS `point_cloud.ply` parsing, synthetic room training, optimal `w` / runner-up `w'` beam selection, and `{CBF,MVDR}/{gt,renders}/` PNG generation in `runs/demo/`.
 
-### 3. Download Benchmark Data & Models (ModelScope)
-All pre-trained checkpoints, frozen test labels, split indices, and figure numerical archives are hosted on ModelScope:
+### 3. Download Pretrained Models, Physical Gaussians & Benchmark Labels (ModelScope)
+All pretrained checkpoints (`WT8_point.pt`, `V20_plain_12000.pt`, `V22_energy.pt`, `P19_joint.pt`, `P26_set_2.pt`, `lobby.field.npz`), raw physical 3D Gaussians (`physical_gaussians/point_cloud.ply`), test splits, and figure inputs are hosted on ModelScope:
 👉 **[https://modelscope.cn/datasets/LeafDot37/H-RFGS](https://modelscope.cn/datasets/LeafDot37/H-RFGS)**
 
 ```bash
@@ -87,21 +92,31 @@ python scripts/download_data.py --subset quick --output data
 # Evaluation (~2.2 GB): adds held-out test splits (frozen, commands, mobility)
 python scripts/download_data.py --subset eval --output data
 
-# Full (~11.2 GB): complete field_v1 archive with SHA-256 verification
+# Training (~4.8 GB): adds raw physical Gaussians (point_cloud.ply) + training labels
+python scripts/download_data.py --subset train --output data
+
+# Full (~7.7 GB): complete archive with SHA-256 verification
 python scripts/download_data.py --subset full --output data
 ```
 
-### 4. End-to-End Evaluation & Paper Figure Reproduction
+### 4. End-to-End Evaluation (All 5 Protocols) & Paper Figure Reproduction
 ```bash
-# Run held-out evaluations against the downloaded ModelScope dataset
-python scripts/evaluate_all.py --data-dir data --split demo frozen commands mobility --output outputs/eval
+# Evaluate all 5 protocols (demo, public 640-view, frozen iso/panel + w/w', commands, mobility),
+# save {CBF,MVDR}/{gt,renders}/ + beam weights, and generate per-task overview figures:
+python scripts/evaluate_all.py --data-dir data --split all --output outputs/eval
 
-# Regenerate all figures (overlaying fresh evaluation results when complete splits are present)
+# Regenerate all 17 paper figures separately (overlaying fresh evaluation results):
 python scripts/reproduce_figures.py --data-dir data --eval-dir outputs/eval --output outputs/figures
 ```
-To additionally run the 640-view public RGB benchmark against the external `RF-3DGS_dataset`:
+`public` uses `examples/rf3dgs_public/` automatically when `--rf3dgs-dir` is omitted; pass `--rf3dgs-dir /path/to/RF-3DGS_dataset` and `--lpips` to evaluate against an external dataset checkout.
+
+### 5. Retrain from Frozen Physical 3D Gaussians (`point_cloud.ply`)
 ```bash
-python scripts/evaluate_all.py --data-dir data --rf3dgs-dir /path/to/RF-3DGS_dataset --split public --lpips
+# Stage 0 only: convert raw 3DGS point_cloud.ply -> lobby.field.npz
+python scripts/prepare_gaussians.py --geometry data/physical_gaussians/point_cloud.ply --output outputs/retrain/lobby.field.npz
+
+# Full multi-stage training (support -> base -> iso_filter -> iso_energy -> panel) + forward check
+python scripts/train.py --data-dir data --geometry data/physical_gaussians/point_cloud.ply --output outputs/retrain --evaluate-after
 ```
 
 ## Single-Link CLI Usage

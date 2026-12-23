@@ -17,6 +17,7 @@ import time
 from zipfile import ZipFile
 
 import numpy as np
+from PIL import Image
 import torch
 from . import Panel, SpectrumRenderer
 from .mobility import make_rgb, plain, read_rows
@@ -83,7 +84,7 @@ def sample(root, rec):
 
 
 @torch.no_grad()
-def run(root, output, start, stop):
+def run(root, output, start, stop, save_images=False):
     if not (0 <= start < stop <= 512):
         raise ValueError("Select a nonempty range within [0,512)")
     tick = time.monotonic()
@@ -129,6 +130,24 @@ def run(root, output, start, stop):
                         keys.append(((j - 1) * 60, str(name)))
                 truth = [make_rgb(reference(z, renderer, j, k), renderer, lo, hi)
                          for j in (1, 2) for k in range(4)]
+                if save_images:
+                    for idx, (pred_map, gt_map) in enumerate(zip(estimated, truth)):
+                        j_yaw, b_idx = 1 + idx // 4, idx % 4
+                        stem = f"{txid}_{view}_yaw{j_yaw}_b{b_idx}.png"
+                        for op, mk in (("CBF", "cb_rgb"), ("MVDR", "mv_rgb")):
+                            (output / op / "renders").mkdir(parents=True, exist_ok=True)
+                            (output / op / "gt").mkdir(parents=True, exist_ok=True)
+                            Image.fromarray(pred_map[mk]).save(output / op / "renders" / stem)
+                            Image.fromarray(gt_map[mk]).save(output / op / "gt" / stem)
+                    (output / "weights").mkdir(parents=True, exist_ok=True)
+                    np.savez_compressed(
+                        output / "weights" / f"{txid}_{view}.npz",
+                        probes=beams,
+                        names=np.asarray([str(n) for n in names]),
+                        yaws=np.asarray([float(z["yaw1"]), float(z["yaw2"])]),
+                        q1=z["q1"],
+                        q2=z["q2"],
+                    )
                 rows.extend(pair_rows(txid, view, keys, estimated, truth))
         assert len(rows) == (right - left) * 32
         temp = destination.with_suffix(".tmp")
@@ -152,6 +171,7 @@ if __name__ == "__main__":
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--stop", type=int, default=512)
+    parser.add_argument("--save-images", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
-    run(args.data, args.output, args.start, args.stop)
+    run(args.data, args.output, args.start, args.stop, save_images=args.save_images)

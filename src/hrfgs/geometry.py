@@ -23,13 +23,54 @@ RADIUS = 0.40
 
 
 def optical_input(path):
-    """Load an exported optical NPZ or a 3DGS (capture, iteration) checkpoint."""
+    """Load an exported optical NPZ, binary 3DGS PLY, or (capture, iteration) checkpoint."""
     path = Path(path)
-    if path.suffix.lower() == ".npz":
+    suffix = path.suffix.lower()
+    if suffix == ".npz":
         with np.load(path, allow_pickle=False) as f:
             data = {
                 name: f[name].astype(np.float32, copy=False) for name in ("x", "alpha", "normal")
             }
+    elif suffix == ".ply":
+        from scipy.spatial.transform import Rotation
+
+        with path.open("rb") as f:
+            fmt = ""
+            count = 0
+            props = []
+            in_vertex = False
+            while True:
+                raw = f.readline()
+                if not raw:
+                    raise ValueError("Unexpected EOF while reading PLY header")
+                line = raw.decode("ascii", errors="replace").strip()
+                if line.startswith("format "):
+                    fmt = line.split()[1]
+                elif line.startswith("element "):
+                    parts = line.split()
+                    in_vertex = len(parts) >= 3 and parts[1] == "vertex"
+                    if in_vertex:
+                        count = int(parts[2])
+                elif line.startswith("property ") and in_vertex:
+                    parts = line.split()
+                    if parts[1] != "float":
+                        raise ValueError(f"Expected float PLY property, got {line}")
+                    props.append(parts[2])
+                elif line == "end_header":
+                    break
+            if fmt != "binary_little_endian" or count <= 0:
+                raise ValueError("Expected binary_little_endian 3DGS point_cloud.ply")
+            arr = np.fromfile(f, dtype=np.dtype([(name, "<f4") for name in props]), count=count)
+        if len(arr) != count:
+            raise ValueError("Truncated PLY vertex payload")
+        x = np.column_stack([arr["x"], arr["y"], arr["z"]]).astype(np.float32)
+        scale = np.column_stack([arr["scale_0"], arr["scale_1"], arr["scale_2"]]).astype(np.float32)
+        q = np.column_stack([arr["rot_0"], arr["rot_1"], arr["rot_2"], arr["rot_3"]]).astype(np.float32)
+        alpha = (1.0 / (1.0 + np.exp(-arr["opacity"].astype(np.float64)))).astype(np.float32)
+        rot = Rotation.from_quat(q[:, [1, 2, 3, 0]]).as_matrix()
+        n = rot[np.arange(len(x)), :, np.argmin(scale, axis=1)].astype(np.float32)
+        n[np.sum(n * (x - x.mean(axis=0, dtype=np.float64)), axis=1) > 0] *= -1
+        data = dict(x=x, alpha=alpha, normal=n)
     else:
         from scipy.spatial.transform import Rotation
 

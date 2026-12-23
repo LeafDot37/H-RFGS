@@ -32,10 +32,22 @@ def digest(path):
     return h.hexdigest()
 
 
-def test_views(spectra):
+def resolve_spectra(dataset: Path):
+    """Locate either external RF-3DGS_dataset or packaged examples/rf3dgs_public."""
+    ext = dataset / "training-rf-spectrum"
+    if (ext / "3dgs_CBF_100").is_dir():
+        return ext, False
+    if (dataset / "CBF" / "gt").is_dir() and (dataset / "test_index.txt").is_file():
+        return dataset, True
+    raise FileNotFoundError(
+        f"Expected training-rf-spectrum/3dgs_CBF_100 or CBF/gt + test_index.txt under {dataset}"
+    )
+
+
+def test_views(spectra, packaged=False):
     indices = []
     for key in MODES:
-        p = spectra / f"3dgs_{key}_100"
+        p = spectra if packaged else (spectra / f"3dgs_{key}_100")
         ids = (p / "test_index.txt").read_text().split()
         train = (p / "train_index.txt").read_text().split()
         if (
@@ -89,7 +101,7 @@ def measure(image, truth, device, perceptual):
     return row
 
 
-def predictor(opts, spectra, ids):
+def predictor(opts, spectra, ids, packaged=False):
     if opts.replay:
         if (
             any((opts.geometry, opts.weights, opts.correction, opts.coherent, opts.energy))
@@ -130,7 +142,7 @@ def predictor(opts, spectra, ids):
         energy_mode=opts.energy_mode,
     )
     field = model.illuminate(TX)
-    poses = read_colmap_poses(spectra / "3dgs_CBF_100")
+    poses = read_colmap_poses(spectra if packaged else (spectra / "3dgs_CBF_100"))
     renderer = SpectrumRenderer(opts.device, engine=opts.mvdr_engine, loading=opts.loading)
 
     def predict(key):
@@ -154,8 +166,8 @@ def predictor(opts, spectra, ids):
 def run(opts):
     torch.set_num_threads(opts.threads)
     start = time.monotonic()
-    spectra = opts.dataset / "training-rf-spectrum"
-    ids = test_views(spectra)
+    spectra, packaged = resolve_spectra(opts.dataset)
+    ids = test_views(spectra, packaged)
     if not 1 <= opts.limit <= len(ids):
         raise ValueError("Limit must be between 1 and 640")
     perceptual = None
@@ -163,7 +175,7 @@ def run(opts):
         from .perceptual import VGGScore
 
         perceptual = VGGScore().eval().to(opts.device)
-    predict, meta = predictor(opts, spectra, ids)
+    predict, meta = predictor(opts, spectra, ids, packaged)
     out = opts.output
     out.mkdir(parents=True, exist_ok=True)
     info = {
@@ -186,13 +198,17 @@ def run(opts):
             images = predict(key)
             row = {"view": key}
             for s in MODES:
-                file = spectra / f"3dgs_{s}_100/images" / (key + ".png")
+                file = (spectra / s / "gt" / (key + ".png")) if packaged else (spectra / f"3dgs_{s}_100/images" / (key + ".png"))
                 values = measure(images[s], file, opts.device, perceptual)
                 row.update({s.lower() + "_" + k: v for k, v in values.items()})
                 if opts.save_images:
-                    d = out / s
-                    d.mkdir(exist_ok=True)
-                    Image.fromarray(images[s]).save(d / (key + ".png"))
+                    d_renders = out / s / "renders"
+                    d_gt = out / s / "gt"
+                    d_renders.mkdir(parents=True, exist_ok=True)
+                    d_gt.mkdir(parents=True, exist_ok=True)
+                    Image.fromarray(images[s]).save(d_renders / (key + ".png"))
+                    with Image.open(file) as gt_im:
+                        gt_im.save(d_gt / (key + ".png"))
             if i == 1:
                 writer = csv.DictWriter(f, fieldnames=list(row))
                 writer.writeheader()

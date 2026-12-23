@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from zipfile import ZipFile
 import numpy as np
+from PIL import Image
 import torch
 from torch.nn import functional as F
 
@@ -243,6 +244,7 @@ def evaluate(args):
     }
     models = {k: build_model(root, k, D, args.geometry) for k in modes}
     metric = Metrics(args.lpips)
+    save_images = bool(getattr(args, "save_images", False))
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     previous = None
@@ -298,16 +300,48 @@ def evaluate(args):
             for k, image in rendered.items():
                 h = "1" if k in beams else ""
                 cb = torch.as_tensor(z["cb" + h].astype("float32") / 65535.0, device=D)
+                db_truth = tensor("db" + h)
+                pd_truth = tensor("pd1") if h else pd
                 scores = metric.compare(
                     image,
                     cb,
-                    tensor("db" + h),
-                    tensor("pd1") if h else pd,
+                    db_truth,
+                    pd_truth,
                     links[k].reference_db,
                     1,
                 )
                 if h:
                     scores.update(beam_stats(q, beams[k], links[k]))
+                if save_images:
+                    lo, hi = links[k].reference_db
+                    gt_cb_rgb = metric.renderer.rgb(cb).cpu().numpy()
+                    gt_mv_rgb = metric.renderer.rgb(((db_truth - lo) / (hi - lo)).clamp(0, 1)).cpu().numpy()
+                    stem = f"{i}_{v}.png"
+                    for op, pred_rgb, gt_rgb in (
+                        ("CBF", image["cbf_rgb"].cpu().numpy(), gt_cb_rgb),
+                        ("MVDR", image["mvdr_rgb"].cpu().numpy(), gt_mv_rgb),
+                    ):
+                        (args.output / k / op / "renders").mkdir(parents=True, exist_ok=True)
+                        (args.output / k / op / "gt").mkdir(parents=True, exist_ok=True)
+                        Image.fromarray(pred_rgb).save(args.output / k / op / "renders" / stem)
+                        Image.fromarray(gt_rgb).save(args.output / k / op / "gt" / stem)
+                    if h:
+                        w_dir = args.output / k / "weights"
+                        w_dir.mkdir(parents=True, exist_ok=True)
+                        np.savez_compressed(
+                            w_dir / f"{i}_{v}.npz",
+                            w=beams[k]["w"].cpu().numpy(),
+                            w_prime=beams[k]["runner"].cpu().numpy(),
+                            phase=beams[k]["phase"].cpu().numpy(),
+                            bits=beams[k]["bits"].cpu().numpy(),
+                            dft_pred=beams[k]["dft_pred"].cpu().numpy(),
+                            los=beams[k]["los"].cpu().numpy(),
+                            uniform=beams[k]["uniform"].cpu().numpy(),
+                            q_pred=links[k].gram().cpu().numpy(),
+                            q_true=q.cpu().numpy(),
+                            delay_power_pred=image["delay_power"].cpu().numpy(),
+                            delay_power_gt=pd_truth.cpu().numpy(),
+                        )
                 if not np.isfinite(list(scores.values())).all():
                     raise FloatingPointError("Invalid score")
                 rows.append(dict(tx=i, view=v, method=names[k], **scores))
@@ -359,6 +393,7 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--limit", type=int, default=768)
+    p.add_argument("--save-images", action="store_true")
     evaluate(p.parse_args())
 
 

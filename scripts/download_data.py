@@ -27,6 +27,14 @@ EVAL_PATTERNS = QUICK_PATTERNS + [
     "field_v1/labels/gram/*",
 ]
 
+TRAIN_PATTERNS = QUICK_PATTERNS + [
+    "physical_gaussians/*",
+    "field_v1/labels/base/*",
+    "field_v1/labels/wide/*",
+    "field_v1/labels/axes/train_*",
+    "field_v1/labels/probes/*",
+]
+
 
 def verify_sha256(field_dir: Path) -> tuple[int, int]:
     """Verify every present file listed in field_v1/SHA256SUMS."""
@@ -59,9 +67,9 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("data"))
     parser.add_argument(
         "--subset",
-        choices=["quick", "eval", "full"],
+        choices=["quick", "eval", "train", "full"],
         default="quick",
-        help="quick (~120 MB: models, indices, figure_inputs), eval (~2.2 GB: held-out test splits), or full (~7.4 GB)",
+        help="quick (~120 MB), eval (~2.2 GB), train (~4.8 GB: adds point_cloud.ply + training labels), or full (~7.7 GB)",
     )
     parser.add_argument("--max-workers", type=int, default=2)
     parser.add_argument("--retries", type=int, default=5)
@@ -75,6 +83,8 @@ def main() -> None:
         allow = QUICK_PATTERNS
     elif args.subset == "eval":
         allow = EVAL_PATTERNS
+    elif args.subset == "train":
+        allow = TRAIN_PATTERNS
 
     args.output.mkdir(parents=True, exist_ok=True)
     last_exc: Exception | None = None
@@ -102,7 +112,11 @@ def main() -> None:
     print(f"Downloaded {REPO_ID} ({args.subset}) to {local}")
     if not args.skip_verify:
         checked, missing = verify_sha256(local / "field_v1")
-        print(f"Verified {checked} files against SHA256SUMS ({missing} not in this subset).")
+        print(f"Verified {checked} files against field_v1/SHA256SUMS ({missing} not in this subset).")
+        pg_dir = local / "physical_gaussians"
+        if (pg_dir / "SHA256SUMS").is_file():
+            pg_checked, pg_missing = verify_sha256(pg_dir)
+            print(f"Verified {pg_checked} files against physical_gaussians/SHA256SUMS ({pg_missing} missing).")
 
 
 if __name__ == "__main__":
