@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import time
 from pathlib import Path
 
 
@@ -60,8 +61,10 @@ def main() -> None:
         "--subset",
         choices=["quick", "eval", "full"],
         default="quick",
-        help="quick (~120 MB: models, indices, figure_inputs), eval (~2.2 GB: held-out test splits), or full (~11.2 GB)",
+        help="quick (~120 MB: models, indices, figure_inputs), eval (~2.2 GB: held-out test splits), or full (~7.4 GB)",
     )
+    parser.add_argument("--max-workers", type=int, default=4)
+    parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--skip-verify", action="store_true")
     args = parser.parse_args()
 
@@ -74,14 +77,28 @@ def main() -> None:
         allow = EVAL_PATTERNS
 
     args.output.mkdir(parents=True, exist_ok=True)
-    local = Path(
-        snapshot_download(
-            repo_id=REPO_ID,
-            repo_type="dataset",
-            local_dir=str(args.output.resolve()),
-            allow_patterns=allow,
-        )
-    )
+    last_exc: Exception | None = None
+    for attempt in range(1, args.retries + 1):
+        try:
+            local = Path(
+                snapshot_download(
+                    repo_id=REPO_ID,
+                    repo_type="dataset",
+                    local_dir=str(args.output.resolve()),
+                    allow_patterns=allow,
+                    max_workers=args.max_workers,
+                )
+            )
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt == args.retries:
+                raise
+            wait = 2.0 * attempt
+            print(f"Download attempt {attempt} failed ({exc}); retrying in {wait:.0f}s...")
+            time.sleep(wait)
+    else:  # pragma: no cover
+        raise RuntimeError(f"Download failed: {last_exc}")
     print(f"Downloaded {REPO_ID} ({args.subset}) to {local}")
     if not args.skip_verify:
         checked, missing = verify_sha256(local / "field_v1")

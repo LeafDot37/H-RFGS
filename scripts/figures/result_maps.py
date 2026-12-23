@@ -1,10 +1,11 @@
 """Numerical source maps for figures. Outputs are checked against the archived scores."""
 from select_results import *
 from PIL import Image
+from pathlib import Path
 import torch,sys
-sys.path.insert(0,str(ROOT/'release/w-RFGS/src'))
-from wrfgs import Panel,SpectrumRenderer
-from wrfgs.validation import build_model,pilot
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'src'))
+from hrfgs import Panel,SpectrumRenderer
+from hrfgs.validation import build_model,pilot
 
 def read(path):
     with Image.open(path) as f:
