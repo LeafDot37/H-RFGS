@@ -1,0 +1,49 @@
+{
+  "tx_m": [
+    6.905,
+    0.0,
+    0.287
+  ],
+  "rx_m": [
+    2.728047,
+    0.23977481,
+    -0.9679598
+  ],
+  "tx_yaw_degrees": 0.0,
+  "rx_yaw_degrees": -90.0,
+  "tx_panel": [
+    1,
+    1
+  ],
+  "tx_pattern": "iso",
+  "rx_panel": [
+    10,
+    10
+  ],
+  "frequency_hz": 2400000000.0,
+  "tap_ns": 0.5,
+  "delay_image": "Power peak per steering direction, bin centre in ns, jet [0,128], invalid pixels black",
+  "num_taps": 256,
+  "field": "WT8_point",
+  "correction": "V20_plain_12000",
+  "calibration": null,
+  "coherent": null,
+  "energy": "V22_energy",
+  "energy_mode": "both",
+  "projection": "coherent",
+  "beam": "optimal",
+  "probe_reports_db": null,
+  "selected_probe": null,
+  "model_reference_db": [
+    -144.03012084960938,
+    -42.35906219482422
+  ],
+  "mvdr_engine": "direct",
+  "loading_mode": "learned",
+  "loading": 2.8262286377866985e-07,
+  "model_loading": 2.8262286377866985e-07,
+  "los_gate": 0.9969336986541748,
+  "predicted_energy": 0.0005304363439790905,
+  "predicted_optimal_energy": 0.0005304363439790905,
+  "active_surface_count": 73662
+}

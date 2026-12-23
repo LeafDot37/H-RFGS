@@ -1,0 +1,45 @@
+"""Endpoint breakdown for beam selection. No omitted links, no clipped values."""
+from draw import *
+d=pd.read_csv(DATA/'heldout.csv')
+d['pos']=(d['view']-1)//4
+assert len(d)==768 and d.groupby(['tx','pos']).size().eq(4).all()
+d['two_frac']=10**(-d.two_panel/10)
+f,a=board(516,162)
+x=[34,208,399]
+axlist=[]
+for i,(title_,col) in enumerate([('No feedback','capture_panel'),('Two probes','two_frac')]):
+ ax=f.add_axes([x[i]/516,33/162,146/516,111/162])
+ m=d.groupby(['tx','pos'])[col].mean().unstack().sort_index()
+ assert m.shape==(12,16)
+ im=ax.imshow(m,vmin=0,vmax=1,cmap=inkmap,interpolation='none',aspect='auto')
+ ax.set_yticks(np.arange(12),labels=m.index.values,fontsize=6.85)
+ ax.set_xticks([0,3,7,11,15],labels=[1,4,8,12,16])
+ ax.tick_params(axis='y',length=0,labelcolor=INK)
+ ax.set_yticks(np.arange(.5,11,1),minor=True)
+ ax.set_xticks(np.arange(.5,15,1),minor=True)
+ ax.tick_params(axis='both',which='minor',length=0)
+ ax.grid(which='minor',color='white',linewidth=.43)
+ ax.spines[['bottom','left']].set_visible(False)
+ ax.add_patch(Rectangle((-.5,5.5),16,1,ec=B,fc='none',lw=1.02,zorder=4,clip_on=False))
+ text(a,x[i]+73,156,('('+'ab'[i]+')   '+title_),8.5,INK,True)
+ text(a,x[i]+73,18,'RX position',7.6,INK)
+ax=f.add_axes([x[2]/516,33/162,109/516,111/162])
+text(a,449,156,'(c)   Matched hardware',8.5,INK,True)
+ax.plot([0,25],[0,25],c=LINE,ls='--',lw=.8)
+u=d.los_panel.to_numpy()
+v=d.phase_panel.to_numpy()
+assert (v<u).sum()==647 and max(u.max(),v.max())<25
+for i,criterion in enumerate([u<v,u>v]):
+ ax.scatter(u[criterion],v[criterion],s=6.5,marker=['v','o'][i],c=[B,TEAL][i],alpha=.57,ec='white',lw=.12)
+ax.set(xlim=(-.8,25),ylim=(-.8,25),xticks=[0,5,10,15,20,25],yticks=[0,5,10,15,20,25])
+ax.tick_params(colors=INK)
+ax.set_ylabel('Phase-only loss (dB)')
+ax.set_xlabel('Geometric loss (dB)')
+ax.text(1.25,23,'121',color=B,fontsize=8,fontweight='bold',va='top')
+ax.text(23.8,5.1,'647',color=TEAL,fontsize=8,fontweight='bold',ha='right')
+h=f.add_axes([.23,5/162,.251,5.4/162])
+c=f.colorbar(im,cax=h,orientation='horizontal',ticks=[])
+c.outline.set_visible(False)
+text(a,111,7.4,'0%',7.0,MUT,False,ha='right')
+text(a,254,7.4,'100%  of optimum power',7.0,MUT,False,ha='left')
+write(f,'outcomes')
