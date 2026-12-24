@@ -5,6 +5,8 @@
 [![Dataset on ModelScope](https://img.shields.io/badge/ModelScope-LeafDot37%2FH--RFGS-blue)](https://modelscope.cn/datasets/LeafDot37/H-RFGS)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green)](LICENSE)
 
+**English** | [简体中文](README_zh.md)
+
 `H-RFGS` predicts complex receive delay responses $H_n \in \mathbb{C}^{M \times T}$ across unseen transmitter locations, panel yaws, and array excitations from a frozen optical 3D Gaussian reconstruction—without per-transmitter retraining. A zero-sum orthogonal projection ($I - J$) on active delay bins refines the receive covariance for Capon/MVDR imaging while strictly preserving normalized conventional beamforming (CBF) and the transmit-element Gram matrix $Q = A^{\mathsf{H}}A$.
 
 <p align="center">
