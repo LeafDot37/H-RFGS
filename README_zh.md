@@ -61,7 +61,7 @@ H-RFGS/
 ├── tests/                   # 确定性单元测试（正交不变量、PLY 解析与合成环境端到端测试）
 ├── examples/
 │   ├── rf3dgs_public/       # 全部 640 个 RF-3DGS 公开测试视角结果（{CBF,MVDR}/{gt,renders}、compare/）与位姿
-│   ├── iso/                 # 公开 + 全部 12 个未见 TX（1200–1211）+ 10 条移动路径代表结果与 summary.json
+│   ├── iso/                 # 公开 + 全部 68 个未见仿真 TX（frozen 12 + reserve 8 + sealed 4 + blind 4 + mobility 40）与 summary.json
 │   └── panel/               # 全部 12 个未见 TX（1200–1211）+ 4 个波束切换 TX（912–915）、weights/（w/w'）与 summary.json
 └── docs/figures/            # 上文展示的论文概览图与实验对比图
 ```
