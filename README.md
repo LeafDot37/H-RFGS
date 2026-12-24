@@ -29,13 +29,13 @@
 
 ## Key Results
 
-| Protocol | Method / Setting | Target TX Train Views | Links / Views | CBF PSNR (dB) ↑ | MVDR PSNR (dB) ↑ | LPIPS (CBF / MVDR) ↓ | Beam / Placement Metric |
+| Protocol | Method / Setting | Target TX Train Views | Links / Views | CBF LPIPS ↓ | MVDR LPIPS ↓ | PSNR (CBF / MVDR, dB) ↑ | Beam / Placement Metric |
 |---|---|---|---|---|---|---|---|
-| Public fixed-TX | **H-RFGS** (zero-shot TX) | 0 | 640 | **15.44** | 15.24 | **0.327 / 0.335** | — |
-| Public fixed-TX | RF-3DGS (released) | 2,560 | 640 | 14.13 | **16.02** | 0.446 / 0.391 | — |
-| Unseen TX & RX (NIST Lobby) | H-RFGS, single isotropic | 0 | 768 | 17.70 | **21.49** | 0.255 / 0.149 | — |
-| Unseen TX & RX (NIST Lobby) | H-RFGS, 4×4 panel | 0 | 768 | 17.16 | 16.91 | 0.279 / 0.269 | **85.8%** (0 probes) / **88.9%** (2 probes) retained power |
-| Panel commands & yaw (0° / 60°) | H-RFGS, 4 beams × 2 yaws | 0 | 4,096 | 16.99 | 17.17 | 0.289 / 0.266 | — |
+| Public fixed-TX | **H-RFGS** (zero-shot TX) | 0 | 640 | **0.327** | **0.335** | **15.44** / 15.24 | — |
+| Public fixed-TX | RF-3DGS (released) | 2,560 | 640 | 0.446 | 0.391 | 14.13 / **16.02** | — |
+| Unseen TX & RX (NIST Lobby) | H-RFGS, single isotropic | 0 | 768 | 0.255 | 0.149 | 17.70 / **21.49** | — |
+| Unseen TX & RX (NIST Lobby) | H-RFGS, 4×4 panel | 0 | 768 | 0.279 | 0.269 | 17.16 / 16.91 | **85.8%** (0 probes) / **88.9%** (2 probes) retained power |
+| Panel commands & yaw (0° / 60°) | H-RFGS, 4 beams × 2 yaws | 0 | 4,096 | 0.289 | 0.266 | 16.99 / 17.17 | — |
 | Placement selection (4 candidates) | H-RFGS, 10 held-out routes | 0 | 320 | — | — | — | **1.09 dB** mean gain over staying (nearest-to-RX: 0.05 dB) |
 
 <p align="center">
