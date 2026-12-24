@@ -56,7 +56,7 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--lpips", action="store_true")
-    parser.add_argument("--skip-images", action="store_true", help="Skip saving per-link gt/renders PNGs and beam weights")
+    parser.add_argument("--skip-images", action="store_true", help="Skip saving per-link gt/renders/compare PNGs and beam weights")
     args = parser.parse_args()
 
     save_images = not args.skip_images

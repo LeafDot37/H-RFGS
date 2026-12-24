@@ -19,6 +19,7 @@ from PIL import Image
 import torch
 
 from . import SpectrumRenderer
+from .compare import save_compare_row
 from .validation import build_model
 
 
@@ -121,6 +122,14 @@ def evaluate(root, output, routes, save_images=False):
                         (output / op / "gt").mkdir(parents=True, exist_ok=True)
                         Image.fromarray(p[mk]).save(output / op / "renders" / stem)
                         Image.fromarray(y[mk]).save(output / op / "gt" / stem)
+                    save_compare_row(
+                        output / "compare" / stem,
+                        view_id=f"route{i:02d}_{view}_k{k}",
+                        cb_gt=y["cb_rgb"],
+                        cb_pred=p["cb_rgb"],
+                        mv_gt=y["mv_rgb"],
+                        mv_pred=p["mv_rgb"],
+                    )
                 rec = dict(route=i, view=view, k=k, tx=ids[k], distance=route["lengths"][k],
                            pred_db=10 * np.log10(p["power"].sum()),
                            gt_db=10 * np.log10(y["power"].sum()), pick=pick)

@@ -17,6 +17,7 @@ import torch
 from torch.nn import functional as F
 
 from .operators import read_colmap_poses
+from .compare import save_compare_row
 from .field import FieldModel
 from .render import SpectrumRenderer
 
@@ -197,6 +198,7 @@ def run(opts):
         for i, key in enumerate(ids[: opts.limit], 1):
             images = predict(key)
             row = {"view": key}
+            gt_rgb = {}
             for s in MODES:
                 file = (spectra / s / "gt" / (key + ".png")) if packaged else (spectra / f"3dgs_{s}_100/images" / (key + ".png"))
                 values = measure(images[s], file, opts.device, perceptual)
@@ -209,6 +211,18 @@ def run(opts):
                     Image.fromarray(images[s]).save(d_renders / (key + ".png"))
                     with Image.open(file) as gt_im:
                         gt_im.save(d_gt / (key + ".png"))
+                        gt_rgb[s] = np.asarray(gt_im.convert("RGB"))
+            if opts.save_images:
+                save_compare_row(
+                    out / "compare" / f"{key}.png",
+                    view_id=key,
+                    cb_gt=gt_rgb["CBF"],
+                    cb_pred=images["CBF"],
+                    mv_gt=gt_rgb["MVDR"],
+                    mv_pred=images["MVDR"],
+                    cb_psnr=row["cbf_psnr"],
+                    mv_psnr=row["mvdr_psnr"],
+                )
             if i == 1:
                 writer = csv.DictWriter(f, fieldnames=list(row))
                 writer.writeheader()

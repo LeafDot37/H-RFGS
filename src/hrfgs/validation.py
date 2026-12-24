@@ -21,6 +21,7 @@ from torch.nn import functional as F
 
 from . import FieldModel, Panel, SpectrumRenderer
 from .benchmark import psnr_ssim
+from .compare import save_compare_row
 from .operators import compute_angle_matrices, element_positions
 
 D = "cpu"
@@ -325,6 +326,17 @@ def evaluate(args):
                         (args.output / k / op / "gt").mkdir(parents=True, exist_ok=True)
                         Image.fromarray(pred_rgb).save(args.output / k / op / "renders" / stem)
                         Image.fromarray(gt_rgb).save(args.output / k / op / "gt" / stem)
+                    save_compare_row(
+                        args.output / k / "compare" / stem,
+                        view_id=f"{i}_{v}",
+                        cb_gt=gt_cb_rgb,
+                        cb_pred=image["cbf_rgb"].cpu().numpy(),
+                        mv_gt=gt_mv_rgb,
+                        mv_pred=image["mvdr_rgb"].cpu().numpy(),
+                        cb_psnr=scores["cb_rgb"],
+                        mv_psnr=scores["mv_rgb"],
+                        subtitle=names[k],
+                    )
                     if h:
                         w_dir = args.output / k / "weights"
                         w_dir.mkdir(parents=True, exist_ok=True)

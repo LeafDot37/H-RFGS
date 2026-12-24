@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image
 import torch
 from . import Panel, SpectrumRenderer
+from .compare import save_compare_row
 from .mobility import make_rgb, plain, read_rows
 from .validation import build_model
 
@@ -139,6 +140,15 @@ def run(root, output, start, stop, save_images=False):
                             (output / op / "gt").mkdir(parents=True, exist_ok=True)
                             Image.fromarray(pred_map[mk]).save(output / op / "renders" / stem)
                             Image.fromarray(gt_map[mk]).save(output / op / "gt" / stem)
+                        save_compare_row(
+                            output / "compare" / stem,
+                            view_id=f"{txid}_{view}_yaw{j_yaw}_b{b_idx}",
+                            cb_gt=gt_map["cb_rgb"],
+                            cb_pred=pred_map["cb_rgb"],
+                            mv_gt=gt_map["mv_rgb"],
+                            mv_pred=pred_map["mv_rgb"],
+                            subtitle=f"{(j_yaw - 1) * 60}° {names[b_idx]}",
+                        )
                     (output / "weights").mkdir(parents=True, exist_ok=True)
                     np.savez_compressed(
                         output / "weights" / f"{txid}_{view}.npz",

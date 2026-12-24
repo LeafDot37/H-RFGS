@@ -15,6 +15,7 @@ import torch
 from PIL import Image
 
 from . import FieldModel, Panel, SpectrumRenderer, TransmitterField
+from .compare import save_compare_row
 from .heads import TransportHead
 
 
@@ -114,6 +115,15 @@ def example(model, dest, panel, name, renderer):
     )
     for op, key in (("CBF", "cbf_rgb"), ("MVDR", "mvdr_rgb")):
         Image.fromarray(ref_scan[key].cpu().numpy()).save(out / op / "gt" / "00001.png")
+    save_compare_row(
+        out / "compare" / "00001.png",
+        view_id="00001",
+        cb_gt=ref_scan["cbf_rgb"].cpu().numpy(),
+        cb_pred=scan["cbf_rgb"].cpu().numpy(),
+        mv_gt=ref_scan["mvdr_rgb"].cpu().numpy(),
+        mv_pred=scan["mvdr_rgb"].cpu().numpy(),
+        subtitle=name,
+    )
     for k in ("cbf", "mvdr"):
         Image.fromarray(scan[k + "_rgb"].cpu().numpy()).save(out / (k + ".png"))
     colors = renderer.rgb(delay["delay_peak_ns"] / 128.)

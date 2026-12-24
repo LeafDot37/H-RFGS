@@ -27,13 +27,14 @@
 
 ## Key Results
 
-| Protocol | Setting / Split | Links / Views | CBF PSNR (dB) | MVDR PSNR (dB) | Beam Retained Power |
-|---|---|---|---|---|---|
-| Public fixed-TX (zero-shot TX) | Single antenna vs. RF-3DGS | 640 | **15.44** (+1.31) | 15.24 (−0.78, LPIPS −0.056) | — |
-| Unseen TX & RX (NIST Lobby) | Single isotropic antenna | 768 | 17.70 | **21.49** | — |
-| Unseen TX & RX (NIST Lobby) | 4×4 panel (0 / 2 probes) | 768 | 17.16 | 16.91 | **85.8% / 88.9%** |
-| Panel commands & yaw (0° / +60°) | 4 beams × 2 yaws | 4,096 | 16.99 | 17.17 | — |
-| Placement selection (4 candidates) | 10 held-out routes | 320 | — | — | **+1.09 dB** mean gain over staying |
+| Protocol | Method / Setting | Target TX Train Views | Links / Views | CBF PSNR (dB) ↑ | MVDR PSNR (dB) ↑ | LPIPS (CBF / MVDR) ↓ | Beam / Placement Metric |
+|---|---|---|---|---|---|---|---|
+| Public fixed-TX | **H-RFGS** (zero-shot TX) | 0 | 640 | **15.44** | 15.24 | **0.327 / 0.335** | — |
+| Public fixed-TX | RF-3DGS (released) | 2,560 | 640 | 14.13 | **16.02** | 0.446 / 0.391 | — |
+| Unseen TX & RX (NIST Lobby) | H-RFGS, single isotropic | 0 | 768 | 17.70 | **21.49** | 0.255 / 0.149 | — |
+| Unseen TX & RX (NIST Lobby) | H-RFGS, 4×4 panel | 0 | 768 | 17.16 | 16.91 | 0.279 / 0.269 | **85.8%** (0 probes) / **88.9%** (2 probes) retained power |
+| Panel commands & yaw (0° / 60°) | H-RFGS, 4 beams × 2 yaws | 0 | 4,096 | 16.99 | 17.17 | 0.289 / 0.266 | — |
+| Placement selection (4 candidates) | H-RFGS, 10 held-out routes | 0 | 320 | — | — | — | **1.09 dB** mean gain over staying (nearest-to-RX: 0.05 dB) |
 
 <p align="center">
   <img src="docs/figures/spectra.png" alt="Public spectra comparison" width="96%"/>
@@ -52,14 +53,14 @@ H-RFGS/
 │   ├── download_data.py     # Fetch & SHA-256 verify ModelScope dataset & models (LeafDot37/H-RFGS)
 │   ├── prepare_gaussians.py # Build *.field.npz optical support from frozen 3DGS point_cloud.ply
 │   ├── train.py             # Open multi-stage training pipeline starting from physical 3D Gaussians
-│   ├── evaluate_all.py      # End-to-end evaluator saving {CBF,MVDR}/{gt,renders}, w/w' weights & task overviews
+│   ├── evaluate_all.py      # End-to-end evaluator saving {CBF,MVDR}/{gt,renders}, compare/ rows, w/w' & overviews
 │   ├── reproduce_figures.py # Regenerate all 17 paper figures
 │   └── figures/             # Individual figure scripts
 ├── tests/                   # Deterministic unit tests (invariance, PLY parsing & demo E2E)
 ├── examples/
-│   ├── rf3dgs_public/       # Full 640-view RF-3DGS public test outputs ({CBF,MVDR}/{gt,renders}) & COLMAP poses
-│   ├── iso/                 # Isotropic link query & spectrum outputs ({CBF,MVDR}/{gt,renders})
-│   └── panel/               # 4x4 panel link query, spectrum outputs & optimal w / runner-up w' weights
+│   ├── rf3dgs_public/       # Full 640-view RF-3DGS public test outputs ({CBF,MVDR}/{gt,renders}, compare/) & poses
+│   ├── iso/                 # Isotropic link query & spectrum outputs ({CBF,MVDR}/{gt,renders}, compare/)
+│   └── panel/               # 4x4 panel link query, spectrum outputs ({CBF,MVDR}/{gt,renders}, compare/) & w/w' weights
 └── docs/figures/            # Showcase overview figures rendered above
 ```
 
@@ -79,7 +80,7 @@ python -m hrfgs.demo --output runs/demo
 ```
 Expected checks:
 - Orthogonal Procrustes / balanced projection invariance ($Q$ error $< 2\times 10^{-6}$, normalized CBF invariance)
-- Standard 3DGS `point_cloud.ply` parsing, synthetic room training, optimal `w` / runner-up `w'` beam selection, and `{CBF,MVDR}/{gt,renders}/` PNG generation in `runs/demo/`.
+- Standard 3DGS `point_cloud.ply` parsing, synthetic room training, optimal `w` / runner-up `w'` beam selection, and `{CBF,MVDR}/{gt,renders}/` + paired `compare/` row PNG generation in `runs/demo/`.
 
 ### 3. Download Pretrained Models, Physical Gaussians & Benchmark Labels (ModelScope)
 All pretrained checkpoints (`WT8_point.pt`, `V20_plain_12000.pt`, `V22_energy.pt`, `P19_joint.pt`, `P26_set_2.pt`, `lobby.field.npz`), raw physical 3D Gaussians (`physical_gaussians/point_cloud.ply`), test splits, and figure inputs are hosted on ModelScope:
@@ -102,7 +103,7 @@ python scripts/download_data.py --subset full --output data
 ### 4. End-to-End Evaluation (All 5 Protocols) & Paper Figure Reproduction
 ```bash
 # Evaluate all 5 protocols (demo, public 640-view, frozen iso/panel + w/w', commands, mobility),
-# save {CBF,MVDR}/{gt,renders}/ + beam weights, and generate per-task overview figures:
+# save {CBF,MVDR}/{gt,renders}/ + paired compare/ rows + beam weights, and generate per-task overview figures:
 python scripts/evaluate_all.py --data-dir data --split all --output outputs/eval
 
 # Regenerate all 17 paper figures separately (overlaying fresh evaluation results):
