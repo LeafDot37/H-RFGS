@@ -19,6 +19,7 @@ from torch.nn import functional as F
 from .operators import read_colmap_poses
 from .compare import save_compare_row
 from .field import FieldModel
+from .optical import OpticalRenderer
 from .render import SpectrumRenderer
 
 TX = (6.905, 0.0, 0.287)
@@ -177,6 +178,11 @@ def run(opts):
 
         perceptual = VGGScore().eval().to(opts.device)
     predict, meta = predictor(opts, spectra, ids, packaged)
+    opt_renderer, poses_opt = None, None
+    if opts.save_images:
+        poses_opt = read_colmap_poses(spectra if packaged else (spectra / "3dgs_CBF_100"))
+        data_hint = opts.geometry.parent.parent if opts.geometry else opts.dataset
+        opt_renderer = OpticalRenderer.from_data_dir(data_dir=data_hint, geometry_path=opts.geometry)
     out = opts.output
     out.mkdir(parents=True, exist_ok=True)
     info = {
@@ -220,6 +226,7 @@ def run(opts):
                     cb_pred=images["CBF"],
                     mv_gt=gt_rgb["MVDR"],
                     mv_pred=images["MVDR"],
+                    optical=opt_renderer.render(*poses_opt[int(key)]),
                     cb_psnr=row["cbf_psnr"],
                     mv_psnr=row["mvdr_psnr"],
                 )

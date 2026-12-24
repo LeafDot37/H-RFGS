@@ -22,6 +22,7 @@ import torch
 from . import Panel, SpectrumRenderer
 from .compare import save_compare_row
 from .mobility import make_rgb, plain, read_rows
+from .optical import OpticalRenderer
 from .validation import build_model
 
 
@@ -91,6 +92,7 @@ def run(root, output, start, stop, save_images=False):
     tick = time.monotonic()
     model = build_model(root, "panel")
     renderer = SpectrumRenderer()
+    opt_renderer = OpticalRenderer.from_data_dir(root) if save_images else None
     records = [r for r in read_rows(root / "index/beam.csv") if r["split"] == "sealed"]
     records.sort(key=lambda r: (int(r["tx_id"]), int(r["view"])))
     assert len(records) == len({(r["tx_id"], r["view"]) for r in records}) == 512
@@ -132,6 +134,7 @@ def run(root, output, start, stop, save_images=False):
                 truth = [make_rgb(reference(z, renderer, j, k), renderer, lo, hi)
                          for j in (1, 2) for k in range(4)]
                 if save_images:
+                    opt_rgb = opt_renderer.render(rx, rx_yaw) if opt_renderer is not None else None
                     for idx, (pred_map, gt_map) in enumerate(zip(estimated, truth)):
                         j_yaw, b_idx = 1 + idx // 4, idx % 4
                         stem = f"{txid}_{view}_yaw{j_yaw}_b{b_idx}.png"
@@ -147,6 +150,7 @@ def run(root, output, start, stop, save_images=False):
                             cb_pred=pred_map["cb_rgb"],
                             mv_gt=gt_map["mv_rgb"],
                             mv_pred=pred_map["mv_rgb"],
+                            optical=opt_rgb,
                             subtitle=f"{(j_yaw - 1) * 60}° {names[b_idx]}",
                         )
                     (output / "weights").mkdir(parents=True, exist_ok=True)

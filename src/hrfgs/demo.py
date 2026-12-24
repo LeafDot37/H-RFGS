@@ -17,6 +17,7 @@ from PIL import Image
 from . import FieldModel, Panel, SpectrumRenderer, TransmitterField
 from .compare import save_compare_row
 from .heads import TransportHead
+from .optical import render_box_optical
 
 
 def room(path):
@@ -115,6 +116,7 @@ def example(model, dest, panel, name, renderer):
     )
     for op, key in (("CBF", "cbf_rgb"), ("MVDR", "mvdr_rgb")):
         Image.fromarray(ref_scan[key].cpu().numpy()).save(out / op / "gt" / "00001.png")
+    opt_rgb = render_box_optical((3.1, 2.3, 1.5), [1.45, -0.2, -0.15], math.pi)
     save_compare_row(
         out / "compare" / "00001.png",
         view_id="00001",
@@ -122,6 +124,7 @@ def example(model, dest, panel, name, renderer):
         cb_pred=scan["cbf_rgb"].cpu().numpy(),
         mv_gt=ref_scan["mvdr_rgb"].cpu().numpy(),
         mv_pred=scan["mvdr_rgb"].cpu().numpy(),
+        optical=opt_rgb,
         subtitle=name,
     )
     for k in ("cbf", "mvdr"):

@@ -23,6 +23,7 @@ from . import FieldModel, Panel, SpectrumRenderer
 from .benchmark import psnr_ssim
 from .compare import save_compare_row
 from .operators import compute_angle_matrices, element_positions
+from .optical import OpticalRenderer
 
 D = "cpu"
 
@@ -246,6 +247,7 @@ def evaluate(args):
     models = {k: build_model(root, k, D, args.geometry) for k in modes}
     metric = Metrics(args.lpips)
     save_images = bool(getattr(args, "save_images", False))
+    opt_renderer = OpticalRenderer.from_data_dir(root, args.geometry) if save_images else None
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     previous = None
@@ -317,6 +319,7 @@ def evaluate(args):
                     lo, hi = links[k].reference_db
                     gt_cb_rgb = metric.renderer.rgb(cb).cpu().numpy()
                     gt_mv_rgb = metric.renderer.rgb(((db_truth - lo) / (hi - lo)).clamp(0, 1)).cpu().numpy()
+                    opt_rgb = opt_renderer.render(rx, yaw) if opt_renderer is not None else None
                     stem = f"{i}_{v}.png"
                     for op, pred_rgb, gt_rgb in (
                         ("CBF", image["cbf_rgb"].cpu().numpy(), gt_cb_rgb),
@@ -333,6 +336,7 @@ def evaluate(args):
                         cb_pred=image["cbf_rgb"].cpu().numpy(),
                         mv_gt=gt_mv_rgb,
                         mv_pred=image["mvdr_rgb"].cpu().numpy(),
+                        optical=opt_rgb,
                         cb_psnr=scores["cb_rgb"],
                         mv_psnr=scores["mv_rgb"],
                         subtitle=names[k],

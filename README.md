@@ -82,7 +82,7 @@ python -m hrfgs.demo --output runs/demo
 ```
 Expected checks:
 - Orthogonal Procrustes / balanced projection invariance ($Q$ error $< 2\times 10^{-6}$, normalized CBF invariance)
-- Standard 3DGS `point_cloud.ply` parsing, synthetic room training, optimal `w` / runner-up `w'` beam selection, and `{CBF,MVDR}/{gt,renders}/` + paired `compare/` row PNG generation in `runs/demo/`.
+- Standard 3DGS `point_cloud.ply` parsing, synthetic room training, optimal `w` / runner-up `w'` beam selection, and `{CBF,MVDR}/{gt,renders}/` + paired `compare/` row PNGs (`Optical + CBF Ref/Pred + MVDR Ref/Pred`) in `runs/demo/`.
 
 ### 3. Download Pretrained Models, Physical Gaussians & Benchmark Labels (ModelScope)
 All pretrained checkpoints (`WT8_point.pt`, `V20_plain_12000.pt`, `V22_energy.pt`, `P19_joint.pt`, `P26_set_2.pt`, `lobby.field.npz`), raw physical 3D Gaussians (`physical_gaussians/point_cloud.ply`), test splits, and figure inputs are hosted on ModelScope:

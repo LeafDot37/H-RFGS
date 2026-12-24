@@ -82,7 +82,7 @@ python -m hrfgs.demo --output runs/demo
 ```
 预期验证项：
 - 正交 Procrustes / 均衡投影不变量（$Q$ 相对误差 $< 2\times 10^{-6}$，归一化 CBF 保持不变）
-- 标准 3DGS `point_cloud.ply` 解析、合成房间微调、最优权值 `w` 与次选权值 `w'` 选择，并在 `runs/demo/` 下生成 `{CBF,MVDR}/{gt,renders}/` 与逐视角配对 `compare/` 行图。
+- 标准 3DGS `point_cloud.ply` 解析、合成房间微调、最优权值 `w` 与次选权值 `w'` 选择，并在 `runs/demo/` 下生成 `{CBF,MVDR}/{gt,renders}/` 与逐视角配对 `compare/` 行图（含 `Optical + CBF 参考/预测 + MVDR 参考/预测`）。
 
 ### 3. 从魔搭社区下载预训练模型、物理高斯与评测数据（ModelScope）
 全部预训练权重（`WT8_point.pt`、`V20_plain_12000.pt`、`V22_energy.pt`、`P19_joint.pt`、`P26_set_2.pt`、`lobby.field.npz`）、原始冻结物理 3D 高斯（`physical_gaussians/point_cloud.ply`）、测试集划分与图表数值输入均托管在魔搭社区：

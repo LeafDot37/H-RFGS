@@ -347,6 +347,9 @@ class ChannelTests(unittest.TestCase):
                 self.assertTrue((run_dir / "panel" / op / "gt" / "00001.png").is_file())
             self.assertTrue((run_dir / "panel" / "compare" / "00001.png").is_file())
             self.assertTrue((run_dir / "iso" / "compare" / "00001.png").is_file())
+            from PIL import Image
+            with Image.open(run_dir / "panel" / "compare" / "00001.png") as im:
+                self.assertGreater(im.width, 1400)
             with np.load(run_dir / "panel" / "response.npz") as z:
                 self.assertIn("w", z.files)
                 self.assertIn("w_prime", z.files)

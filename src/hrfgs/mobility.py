@@ -20,6 +20,7 @@ import torch
 
 from . import SpectrumRenderer
 from .compare import save_compare_row
+from .optical import OpticalRenderer
 from .validation import build_model
 
 
@@ -83,6 +84,7 @@ def evaluate(root, output, routes, save_images=False):
     tick = time.monotonic()
     model = build_model(root, "iso")
     render = SpectrumRenderer()
+    opt_renderer = OpticalRenderer.from_data_dir(root) if save_images else None
     index = root / "index"
     plan = json.loads((index / "local_plan23.json").read_text(encoding="utf-8"))
     rx_info = {int(r["view"]): r for r in read_rows(index / "receivers.csv")}
@@ -114,6 +116,7 @@ def evaluate(root, output, routes, save_images=False):
             pick = int(np.argmax([x["power"].sum() for x in estimates]))
             refs = [make_rgb(truth(root, labels[n, view], tx[k], rx, angle, k, i), render, lo, hi)
                     for k, n in enumerate(ids)]
+            opt_rgb = opt_renderer.render(rx, angle) if (save_images and opt_renderer is not None) else None
             for k, (p, y) in enumerate(zip(estimates, refs)):
                 if save_images:
                     stem = f"route{i:02d}_{view}_k{k}.png"
@@ -129,6 +132,7 @@ def evaluate(root, output, routes, save_images=False):
                         cb_pred=p["cb_rgb"],
                         mv_gt=y["mv_rgb"],
                         mv_pred=p["mv_rgb"],
+                        optical=opt_rgb,
                     )
                 rec = dict(route=i, view=view, k=k, tx=ids[k], distance=route["lengths"][k],
                            pred_db=10 * np.log10(p["power"].sum()),
