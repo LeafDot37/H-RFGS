@@ -1,0 +1,158 @@
+{
+  "frozen_unseen_tx": {
+    "1200": {
+      "links": 64,
+      "sample_stem": "1200_03137",
+      "cbf_psnr_db": 16.92,
+      "mvdr_psnr_db": 17.22,
+      "retained_power_0probe": 0.9163,
+      "retained_power_2probe": 0.9352,
+      "abs_power_mae_db": 2.7,
+      "delay_w1_ns": 4.0
+    },
+    "1201": {
+      "links": 64,
+      "sample_stem": "1201_03137",
+      "cbf_psnr_db": 18.27,
+      "mvdr_psnr_db": 16.13,
+      "retained_power_0probe": 0.9451,
+      "retained_power_2probe": 0.9625,
+      "abs_power_mae_db": 2.3,
+      "delay_w1_ns": 4.43
+    },
+    "1202": {
+      "links": 64,
+      "sample_stem": "1202_03137",
+      "cbf_psnr_db": 16.23,
+      "mvdr_psnr_db": 17.43,
+      "retained_power_0probe": 0.8758,
+      "retained_power_2probe": 0.8984,
+      "abs_power_mae_db": 3.32,
+      "delay_w1_ns": 5.74
+    },
+    "1203": {
+      "links": 64,
+      "sample_stem": "1203_03137",
+      "cbf_psnr_db": 16.69,
+      "mvdr_psnr_db": 17.16,
+      "retained_power_0probe": 0.8517,
+      "retained_power_2probe": 0.8639,
+      "abs_power_mae_db": 2.89,
+      "delay_w1_ns": 4.8
+    },
+    "1204": {
+      "links": 64,
+      "sample_stem": "1204_03137",
+      "cbf_psnr_db": 16.57,
+      "mvdr_psnr_db": 18.26,
+      "retained_power_0probe": 0.864,
+      "retained_power_2probe": 0.9005,
+      "abs_power_mae_db": 2.39,
+      "delay_w1_ns": 5.63
+    },
+    "1205": {
+      "links": 64,
+      "sample_stem": "1205_03137",
+      "cbf_psnr_db": 16.27,
+      "mvdr_psnr_db": 17.39,
+      "retained_power_0probe": 0.8897,
+      "retained_power_2probe": 0.9279,
+      "abs_power_mae_db": 2.65,
+      "delay_w1_ns": 4.37
+    },
+    "1206": {
+      "links": 64,
+      "sample_stem": "1206_03137",
+      "cbf_psnr_db": 15.01,
+      "mvdr_psnr_db": 16.4,
+      "retained_power_0probe": 0.5519,
+      "retained_power_2probe": 0.6117,
+      "abs_power_mae_db": 5.42,
+      "delay_w1_ns": 5.46
+    },
+    "1207": {
+      "links": 64,
+      "sample_stem": "1207_03137",
+      "cbf_psnr_db": 17.55,
+      "mvdr_psnr_db": 16.55,
+      "retained_power_0probe": 0.8522,
+      "retained_power_2probe": 0.8919,
+      "abs_power_mae_db": 2.65,
+      "delay_w1_ns": 4.77
+    },
+    "1208": {
+      "links": 64,
+      "sample_stem": "1208_03137",
+      "cbf_psnr_db": 18.46,
+      "mvdr_psnr_db": 17.51,
+      "retained_power_0probe": 0.9133,
+      "retained_power_2probe": 0.9258,
+      "abs_power_mae_db": 2.16,
+      "delay_w1_ns": 4.83
+    },
+    "1209": {
+      "links": 64,
+      "sample_stem": "1209_03137",
+      "cbf_psnr_db": 18.46,
+      "mvdr_psnr_db": 16.23,
+      "retained_power_0probe": 0.9434,
+      "retained_power_2probe": 0.9627,
+      "abs_power_mae_db": 2.73,
+      "delay_w1_ns": 5.82
+    },
+    "1210": {
+      "links": 64,
+      "sample_stem": "1210_03137",
+      "cbf_psnr_db": 19.26,
+      "mvdr_psnr_db": 17.53,
+      "retained_power_0probe": 0.8485,
+      "retained_power_2probe": 0.9133,
+      "abs_power_mae_db": 1.72,
+      "delay_w1_ns": 5.39
+    },
+    "1211": {
+      "links": 64,
+      "sample_stem": "1211_03137",
+      "cbf_psnr_db": 16.29,
+      "mvdr_psnr_db": 15.15,
+      "retained_power_0probe": 0.8403,
+      "retained_power_2probe": 0.8704,
+      "abs_power_mae_db": 3.17,
+      "delay_w1_ns": 2.99
+    }
+  },
+  "commands_tx": {
+    "912": {
+      "settings_evaluated": 1024,
+      "sample_stem": "912_1430_yaw1_b0",
+      "cbf_psnr_db": 16.37,
+      "mvdr_psnr_db": 17.36,
+      "abs_power_mae_db": 2.71,
+      "delay_w1_ns": 5.19
+    },
+    "913": {
+      "settings_evaluated": 1024,
+      "sample_stem": "913_1430_yaw1_b0",
+      "cbf_psnr_db": 17.71,
+      "mvdr_psnr_db": 17.54,
+      "abs_power_mae_db": 2.13,
+      "delay_w1_ns": 3.16
+    },
+    "914": {
+      "settings_evaluated": 1024,
+      "sample_stem": "914_1430_yaw1_b0",
+      "cbf_psnr_db": 17.81,
+      "mvdr_psnr_db": 17.44,
+      "abs_power_mae_db": 2.48,
+      "delay_w1_ns": 4.14
+    },
+    "915": {
+      "settings_evaluated": 1024,
+      "sample_stem": "915_1430_yaw1_b0",
+      "cbf_psnr_db": 16.07,
+      "mvdr_psnr_db": 16.33,
+      "abs_power_mae_db": 3.3,
+      "delay_w1_ns": 3.6
+    }
+  }
+}

@@ -61,8 +61,8 @@ H-RFGS/
 ├── tests/                   # Deterministic unit tests (invariance, PLY parsing & demo E2E)
 ├── examples/
 │   ├── rf3dgs_public/       # Full 640-view RF-3DGS public test outputs ({CBF,MVDR}/{gt,renders}, compare/) & poses
-│   ├── iso/                 # Isotropic link query & spectrum outputs ({CBF,MVDR}/{gt,renders}, compare/)
-│   └── panel/               # 4x4 panel link query, spectrum outputs ({CBF,MVDR}/{gt,renders}, compare/) & w/w' weights
+│   ├── iso/                 # Public + all 12 unseen TXs (1200–1211) + 10 mobility routes + per-TX summary.json
+│   └── panel/               # All 12 unseen TXs (1200–1211) + 4 command TXs (912–915), weights/ (w/w') & summary.json
 └── docs/figures/            # Showcase overview figures rendered above
 ```
 

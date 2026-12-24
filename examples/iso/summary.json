@@ -1,0 +1,196 @@
+{
+  "frozen_unseen_tx": {
+    "1200": {
+      "links": 64,
+      "sample_stem": "1200_03137",
+      "cbf_psnr_db": 17.23,
+      "mvdr_psnr_db": 21.7,
+      "cbf_ssim": 0.783,
+      "mvdr_ssim": 0.881,
+      "abs_power_mae_db": 1.02,
+      "delay_w1_ns": 2.25
+    },
+    "1201": {
+      "links": 64,
+      "sample_stem": "1201_03137",
+      "cbf_psnr_db": 17.81,
+      "mvdr_psnr_db": 21.99,
+      "cbf_ssim": 0.793,
+      "mvdr_ssim": 0.898,
+      "abs_power_mae_db": 0.87,
+      "delay_w1_ns": 2.13
+    },
+    "1202": {
+      "links": 64,
+      "sample_stem": "1202_03137",
+      "cbf_psnr_db": 18.26,
+      "mvdr_psnr_db": 20.25,
+      "cbf_ssim": 0.805,
+      "mvdr_ssim": 0.871,
+      "abs_power_mae_db": 1.86,
+      "delay_w1_ns": 2.92
+    },
+    "1203": {
+      "links": 64,
+      "sample_stem": "1203_03137",
+      "cbf_psnr_db": 17.15,
+      "mvdr_psnr_db": 21.13,
+      "cbf_ssim": 0.781,
+      "mvdr_ssim": 0.874,
+      "abs_power_mae_db": 0.98,
+      "delay_w1_ns": 2.2
+    },
+    "1204": {
+      "links": 64,
+      "sample_stem": "1204_03137",
+      "cbf_psnr_db": 18.63,
+      "mvdr_psnr_db": 22.89,
+      "cbf_ssim": 0.82,
+      "mvdr_ssim": 0.914,
+      "abs_power_mae_db": 1.41,
+      "delay_w1_ns": 2.78
+    },
+    "1205": {
+      "links": 64,
+      "sample_stem": "1205_03137",
+      "cbf_psnr_db": 18.33,
+      "mvdr_psnr_db": 21.94,
+      "cbf_ssim": 0.811,
+      "mvdr_ssim": 0.899,
+      "abs_power_mae_db": 1.28,
+      "delay_w1_ns": 2.1
+    },
+    "1206": {
+      "links": 64,
+      "sample_stem": "1206_03137",
+      "cbf_psnr_db": 16.12,
+      "mvdr_psnr_db": 19.65,
+      "cbf_ssim": 0.779,
+      "mvdr_ssim": 0.856,
+      "abs_power_mae_db": 7.85,
+      "delay_w1_ns": 8.14
+    },
+    "1207": {
+      "links": 64,
+      "sample_stem": "1207_03137",
+      "cbf_psnr_db": 17.6,
+      "mvdr_psnr_db": 22.46,
+      "cbf_ssim": 0.802,
+      "mvdr_ssim": 0.904,
+      "abs_power_mae_db": 1.71,
+      "delay_w1_ns": 2.91
+    },
+    "1208": {
+      "links": 64,
+      "sample_stem": "1208_03137",
+      "cbf_psnr_db": 17.15,
+      "mvdr_psnr_db": 22.3,
+      "cbf_ssim": 0.769,
+      "mvdr_ssim": 0.895,
+      "abs_power_mae_db": 1.19,
+      "delay_w1_ns": 2.45
+    },
+    "1209": {
+      "links": 64,
+      "sample_stem": "1209_03137",
+      "cbf_psnr_db": 18.27,
+      "mvdr_psnr_db": 21.89,
+      "cbf_ssim": 0.803,
+      "mvdr_ssim": 0.901,
+      "abs_power_mae_db": 1.34,
+      "delay_w1_ns": 2.63
+    },
+    "1210": {
+      "links": 64,
+      "sample_stem": "1210_03137",
+      "cbf_psnr_db": 19.2,
+      "mvdr_psnr_db": 22.33,
+      "cbf_ssim": 0.84,
+      "mvdr_ssim": 0.91,
+      "abs_power_mae_db": 1.23,
+      "delay_w1_ns": 2.47
+    },
+    "1211": {
+      "links": 64,
+      "sample_stem": "1211_03137",
+      "cbf_psnr_db": 16.68,
+      "mvdr_psnr_db": 19.32,
+      "cbf_ssim": 0.773,
+      "mvdr_ssim": 0.851,
+      "abs_power_mae_db": 1.7,
+      "delay_w1_ns": 2.78
+    }
+  },
+  "mobility_routes": {
+    "route00": {
+      "sample_stem": "route00_33_k3",
+      "cbf_psnr_new": 16.34,
+      "mvdr_psnr_new": 21.05,
+      "mean_gain_db": 1.37,
+      "oracle_gain_db": 1.84
+    },
+    "route01": {
+      "sample_stem": "route01_33_k3",
+      "cbf_psnr_new": 17.21,
+      "mvdr_psnr_new": 20.84,
+      "mean_gain_db": 0.08,
+      "oracle_gain_db": 0.33
+    },
+    "route02": {
+      "sample_stem": "route02_33_k3",
+      "cbf_psnr_new": 18.96,
+      "mvdr_psnr_new": 21.19,
+      "mean_gain_db": 0.35,
+      "oracle_gain_db": 0.55
+    },
+    "route03": {
+      "sample_stem": "route03_33_k3",
+      "cbf_psnr_new": 17.98,
+      "mvdr_psnr_new": 21.02,
+      "mean_gain_db": 0.59,
+      "oracle_gain_db": 1.15
+    },
+    "route04": {
+      "sample_stem": "route04_33_k3",
+      "cbf_psnr_new": 16.44,
+      "mvdr_psnr_new": 21.15,
+      "mean_gain_db": 0.7,
+      "oracle_gain_db": 1.32
+    },
+    "route05": {
+      "sample_stem": "route05_33_k3",
+      "cbf_psnr_new": 16.43,
+      "mvdr_psnr_new": 19.6,
+      "mean_gain_db": -0.24,
+      "oracle_gain_db": 0.53
+    },
+    "route06": {
+      "sample_stem": "route06_33_k3",
+      "cbf_psnr_new": 17.36,
+      "mvdr_psnr_new": 20.86,
+      "mean_gain_db": 1.12,
+      "oracle_gain_db": 1.64
+    },
+    "route07": {
+      "sample_stem": "route07_33_k3",
+      "cbf_psnr_new": 17.21,
+      "mvdr_psnr_new": 19.89,
+      "mean_gain_db": 1.81,
+      "oracle_gain_db": 2.22
+    },
+    "route08": {
+      "sample_stem": "route08_33_k3",
+      "cbf_psnr_new": 17.01,
+      "mvdr_psnr_new": 20.23,
+      "mean_gain_db": 1.78,
+      "oracle_gain_db": 2.02
+    },
+    "route09": {
+      "sample_stem": "route09_33_k3",
+      "cbf_psnr_new": 17.97,
+      "mvdr_psnr_new": 20.02,
+      "mean_gain_db": 3.33,
+      "oracle_gain_db": 4.47
+    }
+  }
+}
